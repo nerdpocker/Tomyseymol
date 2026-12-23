@@ -101,7 +101,7 @@ body:has(#say.muncul) #tip{visibility:hidden}
 #kue:not(.on),#kamera img{animation:a 4s ease-in-out infinite}
 #kamera img{animation-delay:-2s}
 #kue.on{animation:none}
-#foto{left:50%;top:50%;translate:-50% -50%;width:min(72vw,280px,48vh);max-height:none;overflow:visible;padding:9px;border-radius:20px;background:linear-gradient(125deg,#ffb3cf,#fff1a8,#b8f0e0,#bcd4ff,#e5bfff,#ffb3cf);background-size:300% 300%;box-shadow:0 0 38px #ff9fc488,0 18px 40px #0008;text-align:center;scale:.2;rotate:-12deg;transition:opacity .15s,scale .25s cubic-bezier(.34,1.56,.64,1),rotate .25s ease-out}
+#foto{left:50%;top:50%;translate:-50% -50%;width:min(72vw,280px,48vh);max-height:none;overflow:visible;padding:9px;border-radius:20px;background:linear-gradient(125deg,#ffb3cf,#fff1a8,#b8f0e0,#bcd4ff,#e5bfff,#ffb3cf);background-size:300% 300%;box-shadow:0 0 38px #ff9fc488,0 18px 40px #0008;text-align:center;scale:.2;rotate:-12deg;transition:opacity .5s,scale .8s cubic-bezier(.34,1.56,.64,1),rotate .8s cubic-bezier(.34,1.56,.64,1)}
 #foto.on{scale:1;rotate:0deg;animation:holo 4s linear infinite}
 @keyframes holo{50%{background-position:100% 100%}}
 .isifoto{background:#fffaf6;border-radius:13px;padding:12px 12px 10px}
@@ -116,6 +116,7 @@ body:has(#foto.on) :is(h1,#tip,.o){visibility:hidden}
 @media(prefers-reduced-motion:reduce){#kue,#foto.on,.gbr::after{animation:none!important}}
 #kilat{position:fixed;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
 .gbr img{object-fit:cover}
+.gbr img[hidden]{display:none}
 #foto{cursor:pointer}
 #bunga{--x:-.355;--w:.23}#surat{--x:.365;--w:.22}#kue{scale:.31}#kamera{--y:.41;--w:.19}
 #kartu{left:calc(50% - .04*var(--s));width:calc(.49*var(--s))}
@@ -165,7 +166,7 @@ body:has(#kue.on) #lagu{opacity:1;pointer-events:auto;transition-delay:.6s}
 <div id="hbd" aria-live="polite"><small>Thank you for every month with me ♥</small></div>
 <div class="card" id="kartu"><h2>For you</h2><p>These flowers will never wilt, just like my love for you.</p><span>♥</span></div>
 <div class="card" id="isi"><h2>Hi, my lovely Seymour.</h2><p>Happy mensive, my love. I still can’t believe that I get to call you mine. Everything feels so effortless and beautiful with you, sayang. Somehow, even the simplest moments become my favorite memories when I’m with you. I love you, and here’s to another month of us, my love.</p></div>
-<div class="card" id="foto"><div class="isifoto"><div class="gbr"><span class="rare">★ Rare</span><img id="pc" src="photo1.jpg" alt="photo1"></div><p class="nama">Lovely</p><small id="urut">1 / 3 · tap buat gacha</small></div></div>
+<div class="card" id="foto"><div class="isifoto"><div class="gbr"><span class="rare">★ Rare</span><img class="pc" src="photo1.jpg" alt="photo1" decoding="sync" fetchpriority="high"><img class="pc" src="photo2.jpg" alt="photo2" decoding="sync" fetchpriority="high" hidden><img class="pc" src="photo3.jpg" alt="photo3" decoding="sync" fetchpriority="high" hidden></div><p class="nama">Lovely</p><small id="urut">1 / 3 · tap buat gacha</small></div></div>
 <div id="lagu"></div>
 <div id="kilat"></div>
 <button id="x" aria-label="Close">×</button>
@@ -211,24 +212,29 @@ $('kue').onclick=()=>{const k=$('kue');
  if(!k.classList.contains('on')){buka(k);k.classList.add('nyala');pilih(0);$('hbd').classList.add('on');}
 };
 $('bunga').onclick=()=>{buka($('bunga'));$('kartu').classList.add('on');};
-// Foto satu folder dengan index.html (nama harus persis, huruf kecil)
-const foto=['photo1.jpg','photo2.jpg','photo3.jpg'];
-const muat=foto.map(u=>{const i=new Image();i.src=u;i.decode().catch(()=>{});return i;});
+// Foto satu folder dengan index.html: photo1.jpg, photo2.jpg, photo3.jpg
+const foto=document.querySelectorAll('.pc');
+foto.forEach(i=>i.decode().catch(()=>{}));
 let ke=0;
-function tampil(n){ke=n;$('pc').src=foto[n];$('pc').alt='photo'+(n+1);$('urut').textContent=(n+1)+' / 3 · tap buat gacha';}
+function tampil(n){ke=n;foto.forEach((i,j)=>i.hidden=j!==n);$('urut').textContent=(n+1)+' / 3 · tap buat gacha';}
+let sibuk=false;
 const kartuFoto=$('foto');
 function percik(){for(let n=0;n<24;n++){const s=document.createElement('span');s.textContent=n%3?'✦':'♥';
  s.style.cssText=`position:fixed;left:50%;top:50%;z-index:6;pointer-events:none;font-size:${14+Math.random()*18}px;color:hsl(${Math.random()*360} 95% 78%)`;body.appendChild(s);
  const a=n/24*6.283,r=170+Math.random()*90;
  s.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.2)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>s.remove();}}
 kartuFoto.onclick=()=>{
- // foto ganti dulu, efek gacha jalan bersamaan
- tampil((ke+1)%3);percik();
- $('kilat').animate([{opacity:.45},{opacity:0}],220);
- kartuFoto.getAnimations().forEach(a=>{if(a.id==='gacha')a.cancel();});
- kartuFoto.animate([{transform:'perspective(800px) rotateY(-45deg) rotate(-8deg) scale(.85)'},{transform:'perspective(800px) rotateY(14deg) rotate(6deg) scale(1.08)',offset:.45},{transform:'rotate(-3deg) scale(.98)',offset:.75},{transform:'none'}],{duration:450,easing:'ease-out',id:'gacha'});
+ if(sibuk)return;sibuk=true;
+ const goyang=[0,-7,7,-9,9,-6,0].map(d=>({transform:`rotate(${d}deg)`}));
+ kartuFoto.animate(goyang,{duration:500}).onfinish=()=>{
+  kartuFoto.animate([{transform:'perspective(800px) rotateY(0) scale(1)'},{transform:'perspective(800px) rotateY(450deg) scale(.85)'}],{duration:450,easing:'ease-in'}).onfinish=()=>{
+   tampil((ke+1)%3);percik();
+   $('kilat').animate([{opacity:.85},{opacity:0}],400);
+   kartuFoto.animate([{transform:'perspective(800px) rotateY(-90deg) scale(.85)'},{transform:'perspective(800px) rotateY(0) scale(1)'}],{duration:550,easing:'cubic-bezier(.34,1.56,.64,1)'}).onfinish=()=>sibuk=false;
+  };
+ };
 };
-$('kamera').onclick=()=>{tampil(0);buka($('foto'));};
+$('kamera').onclick=()=>{tampil(0);$('kilat').animate([{opacity:.95},{opacity:0}],450);buka($('foto'));};
 $('surat').onclick=()=>{buka($('isi'));};
 for(let n=0;n<14;n++){const h=document.createElement('span');h.className='h';h.textContent='\u2665';
  h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;body.appendChild(h);}
